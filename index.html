@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AscendSkill 用户手册全文搜索：即时搜索 365 页 Wiki、300 个昇腾 Skill，支持中文分词、拼音与模糊匹配、相关度排序、摘要高亮与项目 / 类型筛选。">
+  <meta name="color-scheme" content="light dark">
+  <title>AscendSkill 全文搜索 · 昇腾 Skill 学习手册</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fed'/%3E%3Ccircle cx='28' cy='28' r='12' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M37 37l14 14' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#results">跳到搜索结果</a>
+
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <div class="brand">
+        <a class="brand-mark" href="./" aria-label="AscendSkill 全文搜索首页">
+          <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="currentColor"></rect>
+            <circle cx="28" cy="28" r="12" fill="none" stroke="#fff" stroke-width="6"></circle>
+            <path d="M37 37l14 14" stroke="#fff" stroke-width="7" stroke-linecap="round"></path>
+          </svg>
+        </a>
+        <div class="brand-text">
+          <a class="brand-title" href="./">AscendSkill 全文搜索</a>
+          <span class="brand-sub">昇腾四项目 Skill 手册 · 300 个 Skill · 365 页 Wiki</span>
+        </div>
+        <nav class="top-links" aria-label="相关链接">
+          <a id="wiki-home-link" href="https://gitcode.com/MaxWen2026/AscendSkillLearning/wiki/Home" target="_blank" rel="noopener">Wiki 首页</a>
+          <a id="wiki-search-center-link" href="https://gitcode.com/MaxWen2026/AscendSkillLearning/wiki/search-center" target="_blank" rel="noopener">检索中心</a>
+        </nav>
+      </div>
+
+      <form class="search-form" id="search-form" role="search" autocomplete="off">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+            <path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <input id="q" name="q" type="search" placeholder="搜索 Skill、症状或关键词，如：量化调优 / 精度不对 / OOM / 推理慢 / lianghua" aria-label="搜索关键词" aria-controls="results" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <button type="button" class="clear-btn" id="clear-btn" aria-label="清空搜索内容" hidden>×</button>
+          <button type="submit" class="search-btn" id="search-btn">搜索</button>
+        </div>
+      </form>
+
+      <div class="hot-row" id="hot-row" aria-label="热门搜索">
+        <span class="hot-label">热搜：</span>
+        <div class="chips" id="hot-chips"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout" id="main">
+    <section class="filters" id="filters" aria-label="结果筛选" hidden>
+      <div class="filter-group">
+        <span class="filter-label">项目</span>
+        <div class="chips" id="project-chips" role="group" aria-label="按项目筛选"></div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">类型</span>
+        <div class="chips" id="type-chips" role="group" aria-label="按类型筛选"></div>
+      </div>
+    </section>
+
+    <section class="status" id="status" aria-live="polite">
+      <div class="loading" id="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>正在加载搜索索引（约 6 MB，首次打开需要一两秒）…</span>
+      </div>
+    </section>
+
+    <section class="notice" id="notice" aria-live="polite" hidden></section>
+
+    <section class="welcome" id="welcome" hidden>
+      <div class="welcome-card">
+        <h1>想在 300 个昇腾 Skill 里找什么？</h1>
+        <p>输入问题、症状、Skill 名称或拼音即可搜索（支持中文、英文、拼音全拼与首字母）。直接点下面的分类开始浏览也可以。</p>
+        <div class="stat-grid" id="stat-grid"></div>
+      </div>
+      <div class="browse-grid" id="browse-grid"></div>
+      <div class="history-card" id="history-card" hidden>
+        <div class="card-head">
+          <h2>最近搜索</h2>
+          <button type="button" class="link-btn" id="clear-history">清空历史</button>
+        </div>
+        <div class="chips" id="history-chips"></div>
+      </div>
+      <div class="tips-card">
+        <h2>搜索小技巧</h2>
+        <ul>
+          <li>用自然语言提问也可以：如“模型推理很慢怎么优化”“训练 loss 异常怎么办”。</li>
+          <li>支持拼音与首字母：<code>lianghua</code>、<code>jingdu</code>、<code>tlyh</code> 都能搜到对应中文内容。</li>
+          <li>同义词自动扩展：搜“爆显存”会同时找 OOM / 显存不足；搜“卡住”会找 hang / 无响应。</li>
+          <li>英文拼错会自动纠正：如 <code>quantizaton</code> → <code>quantization</code>；也可用<code>"引号"</code>做完整短语匹配。</li>
+          <li>按 <kbd>/</kbd> 或 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦搜索框，<kbd>↑</kbd><kbd>↓</kbd> 选择结果，<kbd>Enter</kbd> 打开。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="results" id="results" aria-label="搜索结果" hidden></section>
+    <div class="more-wrap" id="more-wrap" hidden>
+      <button type="button" class="more-btn" id="more-btn">加载更多结果</button>
+      <span class="more-info" id="more-info"></span>
+    </div>
+
+    <section class="error-card" id="error" hidden>
+      <h2>搜索索引加载失败</h2>
+      <p id="error-detail"></p>
+      <ul>
+        <li>如果你是在本地直接双击打开 <code>index.html</code>，浏览器可能禁止读取 <code>search-index.json</code>。请在 <code>search_site</code> 目录运行 <code>python -m http.server 8000</code> 后访问 <code>http://localhost:8000/</code>。</li>
+        <li>如果是在线访问，请检查网络后重试。</li>
+      </ul>
+      <button type="button" class="retry-btn" id="retry-btn">重新加载</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>搜索范围：GitCode Wiki <a href="https://gitcode.com/MaxWen2026/AscendSkillLearning/wiki/Home" target="_blank" rel="noopener">AscendSkillLearning</a> 已发布的 365 个内容页面（367 页不含侧栏 _Sidebar 与页脚 _Footer）。结果链接均跳回 GitCode Wiki 原文，本页面只做静态索引与检索。</p>
+      <p class="footer-meta" id="footer-meta">纯前端静态搜索，无需后端；索引生成于 <span id="gen-date">—</span>。</p>
+    </div>
+  </footer>
+
+  <div class="sr-only" id="live" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">本搜索页需要启用 JavaScript 才能使用。你也可以直接访问 <a href="https://gitcode.com/MaxWen2026/AscendSkillLearning/wiki/Home">GitCode Wiki 首页</a> 或 <a href="https://gitcode.com/MaxWen2026/AscendSkillLearning/wiki/search-center">检索中心</a>。</div>
+  </noscript>
+
+  <script src="search-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
